@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafePartner - Fraud Risk Intelligence Suite</title>
+    <style>
+        :root {
+            --slate-900: #0f172a;
+            --slate-800: #1e293b;
+            --slate-700: #334155;
+            --slate-600: #475569;
+            --slate-100: #f1f5f9;
+            --sky-500: #0ea5e9;
+            --sky-400: #38bdf8;
+            --emerald-600: #16a34a;
+            --emerald-500: #22c55e;
+            --amber-600: #d97706;
+            --amber-500: #f59e0b;
+            --rose-600: #dc2626;
+            --rose-500: #ef4444;
+            --purple-600: #9333ea;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: #f8fafc;
+            margin: 0;
+            padding: 0;
+            color: var(--slate-900);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Navigation Menu Panel */
+        .sidebar {
+            width: 260px;
+            background-color: var(--slate-900);
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            border-right: 1px solid #e2e8f0;
+        }
+        .brand-section {
+            padding: 24px;
+            border-bottom: 1px solid var(--slate-800);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .brand-logo {
+            background-color: var(--sky-500);
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        .brand-name { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.5px; }
+        .brand-name span { color: var(--sky-400); }
+        .nav-links { list-style: none; padding: 20px 0; margin: 0; flex-grow: 1; }
+        .nav-item {
+            padding: 14px 24px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #94a3b8;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-left: 4px solid transparent;
+            transition: all 0.2s;
+        }
+        .nav-item:hover, .nav-item.active {
+            color: #ffffff;
+            background-color: var(--slate-800);
+            border-left-color: var(--sky-400);
+        }
+
+        /* Core Stage Window Layout */
+        .main-portal { flex-grow: 1; display: flex; flex-direction: column; overflow: hidden; }
+        .top-bar {
+            background-color: #ffffff;
+            padding: 18px 32px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        .top-bar h2 { margin: 0; font-size: 1.2rem; font-weight: 700; color: var(--slate-800); }
+        .system-pill {
+            font-size: 0.8rem;
+            background-color: #f0fdf4;
+            color: var(--emerald-600);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: 700;
+            border: 1px solid #bbf7d0;
+        }
+
+        /* Dynamic Route Multi-Panels */
+        .app-workspace-panel { display: none; width: 100%; height: 100%; overflow: hidden; }
+        .app-workspace-panel.active-route { display: flex; }
+
+        /* Component Split Mechanics */
+        .scrollable-left-pane { flex: 1; padding: 32px; overflow-y: auto; display: flex; flex-direction: column; gap: 24px; }
+        .fixed-right-sidebar { width: 360px; background-color: white; border-left: 1px solid #e2e8f0; padding: 24px; display: flex; flex-direction: column; gap: 24px; overflow-y: auto; flex-shrink: 0; }
+
+        /* Telemetry Cards */
+        .stat-grid-row { display: flex; gap: 20px; width: 100%; }
+        .stat-metric-card { flex: 1; background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.02); }
+        .stat-metric-card h3 { margin: 0 0 8px 0; font-size: 0.8rem; color: var(--slate-600); text-transform: uppercase; letter-spacing: 0.5px; }
+        .stat-metric-card .value { font-size: 1.8rem; font-weight: 800; color: var(--slate-900); margin: 0; }
+        .stat-metric-card .trend-lbl { font-size: 0.8rem; font-weight: 700; margin-top: 6px; display: block; }
+
+        /* Information Bulletin Frame */
+        .bulletin-container { background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; }
+        .sec-header-title { font-size: 1rem; font-weight: 800; color: var(--slate-800); margin: 0 0 16px 0; display: flex; align-items: center; gap: 8px; }
+        .bulletin-entry { border-left: 4px solid var(--sky-500); padding-left: 16px; margin-bottom: 20px; }
+        .bulletin-entry:last-child { margin-bottom: 0; }
+        .bulletin-meta-tag { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; margin-bottom: 4px; }
+        .bulletin-head { font-size: 0.95rem; font-weight: 700; color: var(--slate-900); margin: 4px 0; }
+        .bulletin-body { font-size: 0.85rem; color: var(--slate-600); margin: 0; line-height: 1.4; }
+
+        /* Integrated Action Desk Console (Chatbox) */
+        .chatbox-frame { border: 1px solid #e2e8f0; border-radius: 12px; background-color: #f8fafc; display: flex; flex-direction: column; height: 340px; overflow: hidden; }
+        .chatbox-header-bar { background-color: var(--slate-900); color: white; padding: 12px 16px; font-size: 0.85rem; font-weight: 700; }
+        .chatbox-msg-logs { flex-grow: 1; padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+        .bubble-node { padding: 8px 12px; border-radius: 8px; max-width: 85%; font-size: 0.85rem; line-height: 1.4; font-weight: 500; }
+        .bubble-node.sys { background-color: #e2e8f0; color: var(--slate-900); align-self: flex-start; }
+        .bubble-node.usr { background-color: var(--sky-500); color: white; align-self: flex-end; }
+        .chatbox-input-row { display: flex; border-top: 1px solid #e2e8f0; background: white; }
+        .chatbox-input-row input { flex-grow: 1; border: none; padding: 12px; font-size: 0.85rem; outline: none; }
+        .chatbox-input-row button { background-color: var(--slate-900); color: white; border: none; padding: 0 16px; font-weight: 700; cursor: pointer; }
+
+        .directory-box { background: var(--slate-100); border: 1px solid #cbd5e1; border-radius: 12px; padding: 16px; }
+        .directory-row { margin-bottom: 12px; font-size: 0.85rem; }
+        .directory-row:last-child { margin-bottom: 0; }
+        .directory-row strong { color: var(--slate-700); display: block; margin-bottom: 2px; }
+        .directory-row span { font-family: monospace; font-weight: 600; color: var(--slate-900); }
+
+        /* Enterprise Stream Tables Structure */
+        .full-width-stream-container { flex: 1; padding: 32px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; }
+        .quick-filter-row { display: flex; gap: 10px; border-bottom: 1px solid #e2e8f0; padding-bottom: 16px; }
+        .filter-pill-btn { background: white; border: 1px solid #cbd5e1; padding: 8px 16px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; color: var(--slate-700); cursor: pointer; }
+        .filter-pill-btn.active-pill { background: var(--slate-900); color: white; border-color: var(--slate-900); }
+        
+        .enterprise-data-table { width: 100%; border-collapse: collapse; background: white; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; font-size: 0.85rem; text-align: left; }
+        .enterprise-data-table th { background-color: #f8fafc; padding: 14px 18px; font-weight: 700; color: var(--slate-600); border-bottom: 2px solid #e2e8f0; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.5px; }
+        .enterprise-data-table td { padding: 14px 18px; border-bottom: 1px solid #e2e8f0; font-weight: 600; color: var(--slate-700); }
+        .enterprise-data-table tr:last-child td { border-bottom: none; }
+
+        /* Component Badges */
+        .status-badge { display: inline-block; padding: 4px 10px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; text-align: center; }
+        .status-badge.crit { background-color: #fee2e2; color: var(--rose-600); }
+        .status-badge.warn { background-color: #fef3c7; color: var(--amber-600); }
+        .status-badge.clrd { background-color: #dcfce7; color: var(--emerald-600); }
+        
+        .directive-lbl { font-weight: 700; font-size: 0.8rem; display: flex; align-items: center; gap: 6px; }
+        .directive-lbl.danger { color: var(--rose-600); }
+        .directive-lbl.warning { color: var(--amber-600); }
+        .directive-lbl.success { color: var(--emerald-600); }
+
+        /* Forensic Deep Investigation Layout Framework */
+        .case-target-selector-sidebar { width: 240px; border-right: 1px solid #e2e8f0; background: white; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+        .case-selector-node { border: 1px solid #e2e8f0; padding: 14px; border-radius: 8px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .case-selector-node.active-target { border-left: 4px solid var(--sky-500); background-color: #f8fafc; font-weight: 700; }
+        .case-selector-node .case-id { font-size: 0.85rem; display: block; color: var(--slate-900); }
+        .case-selector-node .case-acc { font-size: 0.75rem; color: var(--slate-600); margin-top: 4px; display: block; }
+        .case-selector-node .case-score { font-size: 0.85rem; font-weight: 700; }
+
+        .forensic-grid-workspace { flex: 1; padding: 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; }
+        .telemetry-banner-card { background: white; border: 1px solid #e2e8f0; border-left: 4px solid var(--purple-600); border-radius: 8px; padding: 20px; }
+        .telemetry-banner-title { font-size: 0.75rem; font-weight: 800; color: var(--purple-600); text-transform: uppercase; margin-bottom: 10px; letter-spacing: 0.5px;}
+        .telemetry-split-block { display: flex; gap: 20px; align-items: center; }
+        .calculation-progress-container { flex: 1; }
+        .calc-bar-bg { background-color: #e2e8f0; height: 8px; border-radius: 4px; overflow: hidden; margin-bottom: 6px; }
+        .calc-bar-fill { background-color: var(--purple-600); height: 100%; width: 92%; }
+        .console-terminal-output { background-color: var(--slate-900); color: #a5f3fc; font-family: monospace; padding: 12px; border-radius: 6px; font-size: 0.8rem; flex: 1.5; line-height: 1.4; }
+        .map-lookup-box { background-color: #eff6ff; border: 1px dashed var(--sky-500); padding: 14px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; flex: 1; }
+
+        .forensic-quadrant-box { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+        .quad-card { background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 18px; }
+        .quad-card h4 { margin: 0 0 14px 0; font-size: 0.75rem; color: var(--slate-600); text-transform: uppercase; border-bottom: 1px solid #f1f5f9; padding-bottom: 8px; letter-spacing: 0.5px;}
+        .quad-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.85rem; font-weight: 600; }
+        .quad-row:last-child { margin-bottom: 0; }
+        .quad-row .lbl { color: var(--slate-600); }
+        .quad-row .val { color: var(--slate-900); }
+
+        .forensic-action-footer { background: #ffffff; border-top: 1px solid #e2e8f0; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
+        .action-cluster-btns { display: flex; gap: 12px; }
+        .btn-node { padding: 10px 20px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; cursor: pointer; border: 1px solid transparent; }
+        .btn-node.secondary { background-color: #f1f5f9; color: var(--slate-700); border-color: #cbd5e1; }
+        .btn-node.danger { background-color: var(--rose-600); color: white; }
+        .btn-node.success { background-color: var(--emerald-600); color: white; }
+        .btn-node.primary { background-color: var(--purple-600); color: white; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="brand-section">
+            <div class="brand-logo" style="color: white; font-size: 1.1rem;">🛡️</div>
+            <div class="brand-name">Safe<span>Partner</span></div>
+        </div>
+        <ul class="nav-links">
+            <li class="nav-item active" id="link-dash" onclick="routeTo('view-dash', 'link-dash')">🏠 Dashboard Home</li>
+            <li class="nav-item" id="link-stream" onclick="routeTo('view-stream', 'link-stream')">📊 Monitoring Stream</li>
+            <li class="nav-item" id="link-case" onclick="routeTo('view-case', 'link-case')">🔎 Case Investigator</li>
+            <li class="nav-item" id="link-logs" onclick="routeTo('view-logs', 'link-logs')">📋 Compliance Logs</li>
+        </ul>
+    </div>
+
+    <div class="main-portal">
+        
+        <div class="app-workspace-panel active-route" id="view-dash">
+            <div class="main-portal">
+                <div class="top-bar">
+                    <h2>Risk Operations Command Center</h2>
+                    <div class="system-pill">⚡ Core Prediction Engine: Operational</div>
+                </div>
+                <div class="dashboard-layout" style="display: flex; width:100%; height:100%;">
+                    <div class="scrollable-left-pane">
+                        <div class="stat-grid-row">
+                            <div class="stat-metric-card" style="border-top: 4px solid var(--sky-500);">
+                                <h3>Total Volume Monitored</h3>
+                                <p class="value">RM 48.2M</p>
+                                <span class="trend-lbl" style="color: var(--emerald-600);">▲ +14.2% Inflow Increase (24h)</span>
+                            </div>
+                            <div class="stat-metric-card" style="border-top: 4px solid var(--rose-500);">
+                                <h3>Isolated Threat Waves</h3>
+                                <p class="value">1,242</p>
+                                <span class="trend-lbl" style="color: var(--rose-500);">▼ 82 High-Risk Account Blocks Active</span>
+                            </div>
+                            <div class="stat-metric-card" style="border-top: 4px solid var(--emerald-500);">
+                                <h3>AI Model Accuracy Rate</h3>
+                                <p class="value">99.84%</p>
+                                <span class="trend-lbl" style="color: var(--emerald-600);">✔ False Positive Margin: 0.02%</span>
+                            </div>
+                        </div>
+                        <div class="bulletin-container">
+                            <div class="sec-header-title">📰 Risk Intelligence Bulletin Board</div>
+                            <div class="bulletin-entry">
+                                <div class="bulletin-meta-tag" style="color: var(--rose-600);">🔴 Critical Alert • Bank Negara Malaysia (BNM) Notice</div>
+                                <div class="bulletin-head">New Framework Directive on Instant Remittance Velocity Locks</div>
+                                <div class="bulletin-body">All financial institutions operating digital transaction routes must deploy proactive transaction profiling to anticipate high-frequency geodetic drift fraud scenarios instantly. SafePartner's predictive rules have been optimized to meet this requirement.</div>
+                            </div>
+                            <div class="bulletin-entry" style="border-left-color: var(--purple-600);">
+                                <div class="bulletin-meta-tag" style="color: var(--purple-600);">🟣 Model Update • Threat Matrix Core v4.2</div>
+                                <div class="bulletin-head">Heuristic Engine Weights Recalibrated for Advanced VPN Proxy Detection</div>
+                                <div class="bulletin-body">The AI scanning layers have finished a security sweep optimizing signature pattern identification metrics for unexpected mobile browser user-agents masking coordinates via regional data center relays.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="fixed-right-sidebar">
+                        <div>
+                            <div class="sec-header-title" style="margin-bottom: 12px;">💬 DevOps Priority Support</div>
+                            <div class="chatbox-frame">
+                                <div class="chatbox-header-bar">💬 SafePartner Operations Support Desk</div>
+                                <div class="chatbox-msg-logs" id="chatLogsElement">
+                                    <div class="bubble-node sys">Greetings, Analyst. System operations are running green. Please enter any network anomaly query or alert isolation ticket requests below.</div>
+                                </div>
+                                <div class="chatbox-input-row">
+                                    <input type="text" id="chatTextInput" placeholder="Type message..." onkeydown="if(event.key === 'Enter') executeDeskChat()">
+                                    <button onclick="executeDeskChat()">Send</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="sec-header-title" style="margin-bottom: 12px;">📞 Engineering Contacts Directory</div>
+                            <div class="directory-box">
+                                <div class="directory-row"><strong>Level-3 Infrastructure Lead (DevOps):</strong><span>+60 3-2176 9000 (Ext: 404)</span></div>
+                                <div class="directory-row"><strong>Threat Incident Escalation Desk:</strong><span>sec-ops@safepartner.net</span></div>
+                                <div class="directory-row"><strong>Regulatory Reporting Server Node:</strong><span>https://node-my.safepartner.internal</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="app-workspace-panel" id="view-stream">
+            <div class="main-portal">
+                <div class="top-bar">
+                    <h2>Live Monitoring Stream</h2>
+                    <div class="system-pill" style="background-color: #f0fdf4; color: var(--emerald-600); border-color:#bbf7d0;">● AI Predictive Engine: Live Feed Active</div>
+                </div>
+                <div class="full-width-stream-container">
+                    <div class="quick-filter-row">
+                        <button class="filter-pill-btn active-pill">All Transactions</button>
+                        <button class="filter-pill-btn">Critical Alerts (80+)</button>
+                        <button class="filter-pill-btn">Warnings (50-79)</button>
+                        <button class="filter-pill-btn">Cleared Pipeline</button>
+                    </div>
+                    <table class="enterprise-data-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Transaction ID</th>
+                                <th>Account Target</th>
+                                <th>Risk Rating</th>
+                                <th>Security Tier</th>
+                                <th>System Action Directive</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Live Feed</td><td style="color:var(--amber-600); cursor:pointer;" onclick="triggerForensicLink()">TX029</td><td>Kevin Petrov</td><td>62 / 100</td><td><span class="status-badge warn">Warning</span></td><td><div class="directive-lbl warning">⚠️ TRIGGER SECONDARY MFA CHALLENGE</div></td></tr>
+                            <tr><td>Live Feed</td><td style="color:var(--amber-600); cursor:pointer;" onclick="triggerForensicLink()">TX028</td><td>Siti Petrov</td><td>58 / 100</td><td><span class="status-badge warn">Warning</span></td><td><div class="directive-lbl warning">⚠️ TRIGGER SECONDARY MFA CHALLENGE</div></td></tr>
+                            <tr><td>Live Feed</td><td style="color:var(--amber-600); cursor:pointer;" onclick="triggerForensicLink()">TX027</td><td>Michael Abdullah</td><td>50 / 100</td><td><span class="status-badge warn">Warning</span></td><td><div class="directive-lbl warning">⚠️ TRIGGER SECONDARY MFA CHALLENGE</div></td></tr>
+                            <tr><td>Live Feed</td><td style="color:var(--emerald-600);">TX026</td><td>Ahmed Abdullah</td><td>6 / 100</td><td><span class="status-badge clrd">Cleared</span></td><td><div class="directive-lbl success">✔ SECURE ACCESS: FAST-TRACK PIPELINE</div></td></tr>
+                            <tr><td>Live Feed</td><td style="color:var(--emerald-600);">TX025</td><td>Elena Petrov</td><td>35 / 100</td><td><span class="status-badge clrd">Cleared</span></td><td><div class="directive-lbl success">✔ SECURE ACCESS: FAST-TRACK PIPELINE</div></td></tr>
+                            <tr><td>Live Feed</td><td style="color:var(--rose-600); font-weight: bold; cursor:pointer;" onclick="triggerForensicLink()">TX024</td><td>David Jones</td><td style="color:var(--rose-600);">87 / 100</td><td><span class="status-badge crit">Critical</span></td><td><div class="directive-lbl danger">🛑 PROTOCOL LOCK: SYSTEM FREEZE</div></td></tr>
+                            <tr><td>Live Feed</td><td style="color:var(--emerald-600);">TX023</td><td>Michael Abdullah</td><td>3 / 100</td><td><span class="status-badge clrd">Cleared</span></td><td><div class="directive-lbl success">✔ SECURE ACCESS: FAST-TRACK PIPELINE</div></td></tr>
+                            <tr><td>Live Feed</td><td style="color:var(--emerald-600);">TX022</td><td>Siti Wong</td><td>46 / 100</td><td><span class="status-badge clrd">Cleared</span></td><td><div class="directive-lbl success">✔ SECURE ACCESS: FAST-TRACK PIPELINE</div></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="app-workspace-panel" id="view-case">
+            <div class="main-portal">
+                <div class="top-bar">
+                    <h2>Telemetry Case Investigator</h2>
+                    <div class="system-pill" style="background-color: var(--slate-100); color: var(--slate-700); border-color:#cbd5e1;">Active Target Focus: TX001</div>
+                </div>
+                <div style="display: flex; flex-grow: 1; overflow: hidden; width: 100%;">
+                    <div class="case-target-selector-sidebar">
+                        <span style="font-size:0.75rem; font-weight:800; color:var(--slate-600); text-transform:uppercase; display:block; margin-bottom:8px;">Active Risk Alerts Stream</span>
+                        <div class="case-selector-node active-target">
+                            <div><span class="case-id"><strong>TX001</strong></span><span class="case-acc">Target Account: John Doe</span></div>
+                            <span class="case-score" style="color:var(--rose-600);">92 Score</span>
+                        </div>
+                        <div class="case-selector-node">
+                            <div><span class="case-id"><strong>TX002</strong></span><span class="case-acc">Target Account: Jane Smith</span></div>
+                            <span class="case-score" style="color:var(--amber-600);">67 Score</span>
+                        </div>
+                    </div>
+                    <div class="forensic-grid-workspace">
+                        <div class="telemetry-banner-card">
+                            <div class="telemetry-banner-title">🛰️ Real-Time AI Verification Process & Geodetic Telemetry</div>
+                            <div class="telemetry-split-block">
+                                <div class="calculation-progress-container">
+                                    <span style="font-size:0.8rem; font-weight:700; color:var(--slate-700); display:block; margin-bottom:4px;">AI Scanning Engine Calculation Progress:</span>
+                                    <div class="calc-bar-bg"><div class="calc-bar-fill"></div></div>
+                                    <div style="display:flex; justify-content:space-between; font-size:0.75rem; font-weight:700;"><span style="color:var(--purple-600)">Threat Matrix Complete</span><span style="color:var(--slate-600)">Confidence Level: 92%</span></div>
+                                </div>
+                                <div class="console-terminal-output">[AI MATCH]: Cross-border location drift matched proxy footprint. [TELEMETRY]: Device fingerprint signature mismatched from user home hash.</div>
+                                <div class="map-lookup-box">🔴 <strong>MAP LOOKUP:</strong><br><span style="font-family:monospace; font-size:0.75rem;">[3.1390° N, 101.6869° E] ➔ [6.5244° N, 3.3792° E]</span><br><span style="color:var(--rose-600); font-weight:700; display:block; margin-top:4px;">Geodetic Discrepancy Found.</span></div>
+                            </div>
+                        </div>
+                        <div class="forensic-quadrant-box">
+                            <div class="quad-card">
+                                <h4>Verified Identity & Background Checks</h4>
+                                <div class="quad-row"><span class="lbl">Customer Full Name:</span><span class="val">John Doe</span></div>
+                                <div class="quad-row"><span class="lbl">Account Product Classification:</span><span class="val">Corporate Premium Checking</span></div>
+                                <div class="quad-row"><span class="lbl">Regulatory KYC Verification Status:</span><span class="val" style="color:var(--emerald-600)">Verified via e-KYC (MyKad Facial Scan)</span></div>
+                                <div class="quad-row"><span class="lbl">National ID / Registration Passport:</span><span class="val">A18293882-M</span></div>
+                                <div class="quad-row"><span class="lbl">Relationship Tenure Age:</span><span class="val">4 Years Active</span></div>
+                                <div class="quad-row"><span class="lbl">Historical System Infractions:</span><span class="val">None (Perfect Clean History)</span></div>
+                            </div>
+                            <div class="quad-card">
+                                <h4>Financial Metrics & Identity Profile</h4>
+                                <div class="quad-row"><span class="lbl">Account Identifier Target:</span><span class="val">John Doe</span></div>
+                                <div class="quad-row"><span class="lbl">Outflow Requested Amount:</span><span class="val"><strong>$4,200.00 USD</strong></span></div>
+                                <div class="quad-row"><span class="lbl">Calculated AI Threat Score:</span><span class="val" style="color:var(--rose-600); font-weight:bold;">92 / 100</span></div>
+                            </div>
+                            <div class="quad-card">
+                                <h4>Hardware & OS Client Signatures</h4>
+                                <div class="quad-row"><span class="lbl">Hardware Signature Hash:</span><span class="val" style="font-family:monospace;">Unrecognized Mac Client</span></div>
+                                <div class="quad-row"><span class="lbl">Browser Frame Definition:</span><span class="val">Safari Mobile v19.2</span></div>
+                            </div>
+                            <div class="quad-card">
+                                <h4>Frequency Velocity Tracking Profiles</h4>
+                                <div class="quad-row"><span class="lbl">Input Request Velocity:</span><span class="val">3 requests / minute</span></div>
+                                <div class="quad-row"><span class="lbl">Velocity Structural State:</span><span class="val" style="color:var(--rose-600)">High Frequency Outflow Shift</span></div>
+                                <div class="quad-row"><span class="lbl">Primary Risk Classifier:</span><span class="val" style="color:var(--rose-600); font-weight:bold;">Identity Theft Profile Match</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="forensic-action-footer">
+                    <button class="btn-node primary">🔄 Re-Run Deep AI Analysis</button>
+                    <span style="font-size:0.8rem; font-weight:700; color:var(--slate-600)">🔒 Decision support verification pipelines active.</span>
+                    <div class="action-cluster-btns">
+                        <button class="btn-node secondary" onclick="routeTo('view-dash','link-dash')">Dismiss Flag</button>
+                        <button class="btn-node success" onclick="routeTo('view-logs','link-logs')">Override & Approve</button>
+                        <button class="btn-node danger" onclick="routeTo('view-logs','link-logs')">Confirm Threat & Lock Account</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="app-workspace-panel" id="view-logs">
+            <div class="main-portal">
+                <div class="top-bar">
+                    <h2>Regulatory Auditing & Compliance Tracking</h2>
+                    <div class="system-pill" style="background-color: #f0fdf4; color: var(--emerald-600); border-color:#bbf7d0;">BNM & AMLA Framework Compliant</div>
+                </div>
+                <div class="full-width-stream-container">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                        <span style="font-size:0.9rem; font-weight:800; color:var(--slate-800)">REGULATORY AUDIT FOOTPRINTS (SYSTEM LEDGER)</span>
+                        <button class="btn-node primary" style="background-color:var(--slate-900); padding: 8px 16px;" onclick="alert('Compliance audit logs export compiled successfully.')">💾 Generate Compliance Audit Export File</button>
+                    </div>
+                    <table class="enterprise-data-table">
+                        <thead>
+                            <tr>
+                                <th>Verification Log Date</th>
+                                <th>Transaction ID</th>
+                                <th>AML Risk Index</th>
+                                <th>Assigned Reviewer ID</th>
+                                <th>Audit Resolution Footprint</th>
+                                <th>Compliance Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>09-06-2026 01:22</td><td><strong>TX001</strong></td><td><span style="color:var(--rose-600); font-weight:700;">9.2 / 10 (Critical)</span></td><td>System AI Engine</td><td>Automated Threat Match: Outflow Isolated due to Geodetic Drift Metrics</td><td><span class="status-badge crit" style="width:100%">Flagged / Isolated</span></td></tr>
+                            <tr><td>09-06-2026 01:18</td><td><strong>TX002</strong></td><td><span style="color:var(--amber-600); font-weight:700;">6.7 / 10 (Medium)</span></td><td>Analyst #402</td><td>Awaiting Secondary MFA Authentication Challenge Callback Response</td><td><span class="status-badge warn" style="width:100%">Pending Verification</span></td></tr>
+                            <tr><td>09-06-2026 01:05</td><td><strong>TX003</strong></td><td><span style="color:var(--emerald-600)">1.8 / 10 (Low Risk)</span></td><td>System AI Engine</td><td>Safe Whitelist Match: Clear for Fast Track Output Routing Pipeline</td><td><span class="status-badge clrd" style="width:100%">Approved & Cleared</span></td></tr>
+                            <tr><td>08-06-2026 23:54</td><td><strong>TX000</strong></td><td><span style="color:var(--emerald-600)">0.5 / 10 (Low Risk)</span></td><td>System AI Engine</td><td>Customer Profile Match: Regular Transaction Vector Profile Audited</td><td><span class="status-badge clrd" style="width:100%">Approved & Cleared</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function routeTo(targetPanelId, navLinkId) {
+            // 1. Flush display configurations across panel arrays
+            const panels = document.getElementsByClassName('app-workspace-panel');
+            for (let i = 0; i < panels.length; i++) {
+                panels[i].classList.remove('active-route');
+            }
+            // 2. Clear visual highlights on left navigation list items
+            const navItems = document.getElementsByClassName('nav-item');
+            for (let i = 0; i < navItems.length; i++) {
+                navItems[i].classList.remove('active');
+            }
+            // 3. Inject display indicators to active parameters
+            document.getElementById(targetPanelId).classList.add('active-route');
+            document.getElementById(navLinkId).classList.add('active');
+        }
+
+        function triggerForensicLink() {
+            routeTo('view-case', 'link-case');
+        }
+
+        function executeDeskChat() {
+            const field = document.getElementById('chatTextInput');
+            const logBox = document.getElementById('chatLogsElement');
+            if (field.value.trim() === "") return;
+
+            const userNode = document.createElement('div');
+            userNode.className = "bubble-node usr";
+            userNode.innerText = field.value;
+            logBox.appendChild(userNode);
+
+            const testString = field.value.toLowerCase();
+            field.value = "";
+            logBox.scrollTop = logBox.scrollHeight;
+
+            setTimeout(() => {
+                const sysNode = document.createElement('div');
+                sysNode.className = "bubble-node sys";
+                
+                if (testString.includes('tx001') || testString.includes('john')) {
+                    sysNode.innerText = "[DEVOPS DESK]: Exploit payload parsed. Target file TX001 details are open for review inside your specialized Telemetry Case Investigator tab panel.";
+                    logBox.appendChild(sysNode);
+                    logBox.scrollTop = logBox.scrollHeight;
+                    setTimeout(() => { triggerForensicLink(); }, 1000);
+                    return;
+                } else if (testString.includes('clear') || testString.includes('reset')) {
+                    sysNode.innerText = "[DEVOPS DESK]: Active log metrics cache flushed clean.";
+                } else {
+                    sysNode.innerText = "[DEVOPS DESK]: Threat alert ticket captured. Incident logged into active engineering backlog index.";
+                }
+                logBox.appendChild(sysNode);
+                logBox.scrollTop = logBox.scrollHeight;
+            }, 700);
+        }
+    </script>
+</body>
+</html>
